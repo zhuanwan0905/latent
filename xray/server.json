@@ -22,7 +22,7 @@
         },
         "xhttpSettings": {
           "path": "/v1/embeddings",
-          "mode": "stream"
+          "mode": "auto"
         }
       }
     }

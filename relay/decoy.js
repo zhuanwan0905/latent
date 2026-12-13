@@ -54,6 +54,8 @@ const ERRORS = {
   internal: () => err(
     'An internal error occurred while processing your request.',
     'server_error', 'internal_server_error'),
+  bodyTooLarge: () => err(
+    'Request entity too large.', 'invalid_request_error', 'request_too_large'),
 };
 
 function maskKey(key) {
@@ -63,12 +65,13 @@ function maskKey(key) {
   return k.slice(0, 3) + '***' + k.slice(-4);
 }
 
-// Header set a real OpenAI JSON error carries (Cloudflare-fronted).
+// Header set a real OpenAI JSON error carries. NOTE: no fake `server:
+// cloudflare` / `cf-ray` — those contradict a non-CF origin IP/ASN and were
+// a detection signal. Let a real front proxy add its own Server/CF headers.
 function jsonHeaders(extra = {}) {
   return {
     'content-type': 'application/json; charset=utf-8',
     'date': new Date().toUTCString(),
-    'server': 'cloudflare',
     'x-request-id': rid(),
     'openai-organization': org(),
     'openai-version': '2020-10-01',
@@ -91,7 +94,6 @@ async function sendOptions(res) {
   await sleep(20 + Math.random() * 60);
   res.writeHead(200, {
     'date': new Date().toUTCString(),
-    'server': 'cloudflare',
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, POST, OPTIONS',
     'access-control-allow-headers': 'authorization, content-type, openai-organization, x-request-id',

@@ -31,13 +31,15 @@
         },
         "xhttpSettings": {
           "path": "/v1/embeddings",
-          "mode": "stream",
-          "headers": {
-            "Host": "RELAY_DOMAIN",
-            "Content-Type": "application/json",
-            "Authorization": "Bearer sk-PROJECTKEY",
-            "User-Agent": "OpenAI/JS 4.68.0",
-            "OpenAI-Organization": "org-PROJECTORG"
+          "mode": "auto",
+          "host": "RELAY_DOMAIN",
+          "extra": {
+            "headers": {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer sk-PROJECTKEY",
+              "User-Agent": "OpenAI/JS 4.68.0",
+              "OpenAI-Organization": "org-PROJECTORG"
+            }
           }
         }
       }

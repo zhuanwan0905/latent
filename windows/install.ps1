@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   LATENT Windows 客户端一键安装 / 管理脚本
 .DESCRIPTION
@@ -86,13 +86,15 @@ function Write-Config {
         },
         "xhttpSettings": {
           "path": "/v1/embeddings",
-          "mode": "stream",
-          "headers": {
-            "Host": "$RelayDomain",
-            "Content-Type": "application/json",
-            "Authorization": "Bearer $ApiKey",
-            "User-Agent": "OpenAI/JS 4.68.0",
-            "OpenAI-Organization": "$Org"
+          "mode": "auto",
+          "host": "$RelayDomain",
+          "extra": {
+            "headers": {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer $ApiKey",
+              "User-Agent": "OpenAI/JS 4.68.0",
+              "OpenAI-Organization": "$Org"
+            }
           }
         }
       }

@@ -28,17 +28,17 @@ function unbase64url(s) {
 function packUpload(buf) {
   const blob = base64url(buf);
   const out = [];
-  let i = 0;
-  while (i < blob.length) {
-    const span = LATENT_ENC.chunkMin +
-      Math.floor(Math.random() * (LATENT_ENC.chunkMax - LATENT_ENC.chunkMin));
-    out.push(blob.slice(i, i + span));
-    i += span;
-  }
+  // Fixed 3072-char chunks: base64 expands by 4/3, so input count N is always
+  // >= the number of response vectors M (each vector carries 3072 raw bytes).
+  // This lets the server return exactly N embeddings (real API invariant)
+  // by padding the tail — never truncating payload.
+  const CHUNK = 3072;
+  for (let i = 0; i < blob.length; i += CHUNK) out.push(blob.slice(i, i + CHUNK));
   return out;
 }
 
 function unpackUpload(inputs) {
+  // Ignore trailing all-zero padding docs (added by server only, never sent up).
   return unbase64url(inputs.join(''));
 }
 
@@ -110,9 +110,14 @@ function unpackDownload(vectors) {
 }
 
 function buildEmbeddingResponse(vectors, inputCount) {
+  // Real API returns exactly one embedding per input. Align data.length to
+  // inputCount: pad with zero vectors or truncate. Decoders read the length
+  // header and ignore trailing padding, so this is lossless for our payload.
+  const aligned = vectors.slice(0, inputCount);
+  while (aligned.length < inputCount) aligned.push(new Array(MODELS.embeddingDim).fill(0));
   return {
     object: 'list',
-    data: vectors.map((embedding, index) => ({ object: 'embedding', index, embedding })),
+    data: aligned.map((embedding, index) => ({ object: 'embedding', index, embedding })),
     model: MODELS.embedding,
     usage: {
       prompt_tokens: inputCount * 512,

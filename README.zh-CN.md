@@ -104,7 +104,8 @@ latent/
 ├── relay/
 │   ├── gateway.js          # LatentClient / LatentServer + 泊松调度
 │   ├── decoy.js            # 主动探测分类器 + 错误响应皮肤
-│   ├── edge-server.js      # 对外监听入口：诱饵门控 → 隧道处理器
+│   ├── edge-server.js      # 对外监听入口：诱饵门控 → 真流式 SSE
+│   ├── socks-bridge.js     # SOCKS5:1081 → 网关桥接（接通 Xray 断层）
 │   └── mock-upstream.js    # 本地 mock AI API，用于回环验证
 ├── xray/
 │   ├── client.json         # Xray 客户端（socks5 入，xhttp 出）
@@ -124,11 +125,13 @@ latent/
 │   ├── ui/profile/         # 配置界面
 │   ├── res/                # 配置界面资源
 │   └── patches/            # 6 处源码补丁 + apply.js
-└── test/
-    ├── covertest.js        # v2 分布保真度测试（KS / L2 / 每维扰动）
-    ├── decoytest.js        # 主动探测对抗测试（13 种探测）
-    ├── e2e.js              # 端到端链路（v1 载体）
-    └── e2e-v2.js           # 端到端链路（v2 载体）
+├── test/
+│   ├── covertest.js        # 载体验证：往返 / 每向量封面独立性 / CRC / base64
+│   ├── decoytest.js        # 主动探测对抗测试（13 种探测）
+│   ├── e2e.js              # 端到端链路（v1 载体）
+│   ├── e2e-v2.js           # 端到端链路（v2 载体）
+│   └── bridge-test.js      # SOCKS5 → 网关桥接往返
+└── REVIEW-FIXES.md         # 代码评审问题的修复记录
 ```
 
 ---
@@ -136,14 +139,19 @@ latent/
 ## 六、运行测试
 
 ```bash
-node src/selftest.js    # 编解码回环，无网络
-node test/covertest.js  # v2 分布保真度（KS、L2、每维扰动）
-node test/e2e.js        # 完整网关 + mock 上游（v1）
-node test/e2e-v2.js     # 完整网关 + mock 上游（v2）
-node test/decoytest.js  # 主动探测对抗（13 种探测）
+node src/selftest.js     # 编解码回环，无网络
+node test/covertest.js   # 载体验证：往返 / 封面独立性 / CRC / base64
+node test/e2e.js         # 完整网关 + mock 上游（v1）
+node test/e2e-v2.js      # 完整网关 + mock 上游（v2）
+node test/decoytest.js   # 主动探测对抗（13 种探测）
+node test/bridge-test.js # SOCKS5 → 网关桥接
 ```
 
-五套测试全部通过，全部跑在合成样本上，不接触任何真实主机。
+六套测试全部通过，全部跑在合成样本上，不接触任何真实主机。
+
+## 六·一、代码评审修复
+
+社区锐评指出的问题（架构断层、假流式、多向量封面复用、配置错误等）已逐条核实并修复，详见 [`REVIEW-FIXES.md`](REVIEW-FIXES.md)。其中三条致命问题（1081 无监听、SSE 假流式、封面复用）已修复并有测试覆盖。
 
 ---
 

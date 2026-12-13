@@ -36,6 +36,9 @@ app --socks5:1080--> [Xray client] --XHTTP/TLS (POST /v1/embeddings)--> [Xray se
    ```bash
    ./xray/gen-cert.sh RELAY_DOMAIN /etc/latent/tls
    ```
+   **注意**：`gen-cert.sh` 生成的是自签证书，仅供本地测试。此时需把
+   `client.json` 的 `allowInsecure` 改为 `true` 才能握手。生产环境必须换成
+   真实 CA 签发的证书，并保持 `allowInsecure: false`（默认）。
 2. 把 `client.json` / `server.json` 里的 `RELAY_HOST`、`RELAY_DOMAIN`、`UUID`
    替换成真值；server 端证书路径指向上一步目录。
 3. 启动 server:

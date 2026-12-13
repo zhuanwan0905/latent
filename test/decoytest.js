@@ -62,9 +62,10 @@ async function main() {
   for (const [name, method, path, headers, body] of probes) {
     const r = await request(port, method, path, headers, body);
     const shaped = r.status === 404 || isOpenAiErrorShape(r);
-    const cf = r.headers.server === 'cloudflare';
+    const hasReqId = /^req_[0-9a-f]{24}$/.test(r.headers['x-request-id'] || '');
+    const noFakeCF = r.headers.server !== 'cloudflare'; // no contradictory CDN marker
     const noStack = !/at .*\.js:|Error:|node:internal/i.test(r.body);
-    check(name, shaped && cf && noStack,
+    check(name, shaped && hasReqId && noFakeCF && noStack,
       `[${r.status}] ${r.headers['content-type'] || ''}`);
   }
 

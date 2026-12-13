@@ -12,6 +12,7 @@
 
 'use strict';
 
+const crypto = require('crypto');
 const { LATENT_ENC } = require('../src/constants');
 const latent = require('../src/latent');
 const whisper = require('../src/whisper');
@@ -33,9 +34,9 @@ function packVectors(buf) {
     ? cover.encodeCovert(buf, COVER_SEED, COVER_PROFILE)
     : latent.packDownload(buf);
 }
-function unpackVectors(vectors) {
+function unpackVectors(vectors, seed) {
   return EMBED_MODE === 'v2'
-    ? cover.decodeCovert(vectors, COVER_SEED, COVER_PROFILE)
+    ? cover.decodeCovert(vectors, seed !== undefined ? seed : COVER_SEED, COVER_PROFILE)
     : latent.unpackDownload(vectors);
 }
 
@@ -81,14 +82,22 @@ class LatentClient {
   async sendBulk(buf) {
     await sleep(poissonDelay(this.lambda) * 1000);
     const body = latent.buildEmbeddingRequest(buf);
-    // v2 needs both ends to derive the same cover seed from a nonce. Ride it
-    // in a plausible-looking header, like a real request id.
-    const headers = EMBED_MODE === 'v2'
-      ? { 'x-request-id': 'req_' + COVER_SEED.toString(16) } : {};
-    const res = await postJson(this.baseUrl, '/v1/embeddings', body, headers);
+    // v2: send a random 24-hex nonce (real-looking request id). Both ends
+    // derive the per-request cover seed via HMAC(nonce) — the seed itself is
+    // never transmitted. Retry 429 with exponential backoff.
+    const nonce = crypto.randomBytes(12).toString('hex');
+    const headers = EMBED_MODE === 'v2' ? { 'x-request-id': 'req_' + nonce } : {};
+    let res;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      res = await postJson(this.baseUrl, '/v1/embeddings', body, headers);
+      if (res.status !== 429) break;
+      const wait = Math.min(8000, 200 * Math.pow(2, attempt)) + Math.random() * 100;
+      await sleep(wait);
+    }
     if (!res.ok) throw new Error('embeddings upstream ' + res.status);
     const json = await res.json();
-    return unpackVectors((json.data || []).map((d) => d.embedding));
+    const seed = EMBED_MODE === 'v2' ? cover.seedFromNonce(Buffer.from(nonce, 'hex')) : COVER_SEED;
+    return unpackVectors((json.data || []).map((d) => d.embedding), seed);
   }
 
   /** Occasional control-plane chat stream, payload hidden in delta words. */
@@ -129,13 +138,15 @@ class LatentServer {
   async handleEmbeddings(body, headers = {}) {
     const outbound = latent.unpackUpload(body.input || []);
     const inbound = await this.handler(outbound);
-    // v2: derive the cover seed from the client-supplied request id so two
-    // separately deployed ends reconstruct the identical cover.
+    // v2: derive the cover seed via HMAC of the client nonce (never trust a
+    // raw seed in a header). Nonce is a 24-hex request id, like the real API.
     let vectors;
     if (EMBED_MODE === 'v2') {
       let seed = COVER_SEED;
       const rid = headers['x-request-id'];
-      if (rid && /^req_[0-9a-f]+$/.test(rid)) seed = parseInt(rid.slice(4), 16) >>> 0;
+      if (rid && /^req_[0-9a-f]{24}$/.test(rid)) {
+        seed = cover.seedFromNonce(Buffer.from(rid.slice(4), 'hex'));
+      }
       vectors = cover.encodeCovert(inbound || Buffer.alloc(0), seed,
         COVER_PROFILE || cover.SYNTHETIC_PROFILE());
     } else {
@@ -144,10 +155,19 @@ class LatentServer {
     return latent.buildEmbeddingResponse(vectors, (body.input || []).length);
   }
 
-  async handleChat(body) {
+  /**
+   * Handle a chat request. If `write` is supplied, SSE chunks are pushed to it
+   * as they are produced (true streaming — the timing model is visible on the
+   * wire). Without `write`, chunks are buffered and returned as one string,
+   * for loopback tests only.
+   */
+  async handleChat(body, write) {
     const outbound = whisper.parseRequest(body);
     const inbound = await this.handler(outbound);
-    // Drive the SSE stream through an in-memory sink to collect raw chunks.
+    if (typeof write === 'function') {
+      await whisper.streamCompletion(inbound || Buffer.alloc(0), write);
+      return null;
+    }
     const chunks = [];
     await whisper.streamCompletion(inbound || Buffer.alloc(0), async (s) => chunks.push(s));
     return chunks.join('');
