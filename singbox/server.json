@@ -1,0 +1,47 @@
+{
+  "log": { "level": "warn" },
+  "inbounds": [
+    {
+      "type": "vmess",
+      "tag": "ai-api-in",
+      "listen": "0.0.0.0",
+      "listen_port": 443,
+      "users": [
+        { "uuid": "UUID", "security": "auto", "alter_id": 0 }
+      ],
+      "transport": {
+        "type": "http",
+        "method": "POST",
+        "path": "/v1/embeddings"
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": "RELAY_DOMAIN",
+        "certificate_path": "/etc/latent/tls/fullchain.pem",
+        "key_path": "/etc/latent/tls/privkey.pem",
+        "alpn": ["h2", "http/1.1"]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "socks",
+      "tag": "socks-to-gateway",
+      "server": "127.0.0.1",
+      "server_port": 1081
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": ["ai-api-in"],
+        "outbound": "socks-to-gateway"
+      }
+    ],
+    "auto_detect_interface": true
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "log": { "level": "warn" },
+  "inbounds": [
+    {
+      "type": "socks",
+      "tag": "socks-in",
+      "listen": "127.0.0.1",
+      "listen_port": 1080,
+      "users": []
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vmess",
+      "tag": "ai-embeddings-out",
+      "server": "RELAY_HOST",
+      "server_port": 443,
+      "uuid": "UUID",
+      "security": "auto",
+      "alter_id": 0,
+      "transport": {
+        "type": "http",
+        "method": "POST",
+        "path": "/v1/embeddings",
+        "headers": {
+          "Host": ["RELAY_DOMAIN"],
+          "Content-Type": ["application/json"],
+          "Authorization": ["Bearer sk-PROJECTKEY"],
+          "User-Agent": ["OpenAI/JS 4.68.0"],
+          "OpenAI-Organization": ["org-PROJECTORG"],
+          "Accept": ["application/json"]
+        }
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": "RELAY_DOMAIN",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "alpn": ["h2", "http/1.1"]
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": ["socks-in"],
+        "outbound": "ai-embeddings-out"
+      }
+    ],
+    "auto_detect_interface": true
+  }
+}

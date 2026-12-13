@@ -111,6 +111,10 @@ latent/
 │   ├── server.json         # Xray 服务端（xhttp 入，socks5 出到网关）
 │   ├── gen-cert.sh         # TLS 证书生成脚本
 │   └── README.md           # 部署指南（英文）
+├── singbox/
+│   ├── client.json         # sing-box 客户端（VMess + http POST）
+│   ├── server.json         # sing-box 服务端
+│   └── README.md           # 部署指南（含与 Xray 版的差异）
 └── test/
     ├── covertest.js        # v2 分布保真度测试（KS / L2 / 每维扰动）
     ├── decoytest.js        # 主动探测对抗测试（13 种探测）
@@ -136,7 +140,12 @@ node test/decoytest.js  # 主动探测对抗（13 种探测）
 
 ## 七、部署
 
-详见 [`xray/README.md`](xray/README.md)（英文）。要点：
+传输内核有两套可选实现：
+
+- **Xray 版**（[`xray/`](xray/)）：`VLESS + xhttp`，API 外观最精确，追求极致隐蔽首选
+- **sing-box 版**（[`singbox/`](singbox/)）：`VMess + http transport (POST)`，更轻、部署更简单，保真度略低
+
+两套配置后面的网关、编码层、诱饵层完全共用，可随时互换。详见 [`xray/README.md`](xray/README.md) 和 [`singbox/README.md`](singbox/README.md)（英文）。要点：
 
 1. 用 `xray/gen-cert.sh RELAY_DOMAIN` 生成证书
    - **SNI 必须与证书域名一致**，用你自己合法的 `RELAY_DOMAIN`，不要硬套大厂域名
