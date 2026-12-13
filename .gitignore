@@ -12,3 +12,8 @@ node_modules/
 # Local scratch
 tmp/
 *.tmp
+
+# Build artifacts — distributed via GitHub Releases, not git
+*.apk
+prod/ssh.js
+prod/askpass.sh

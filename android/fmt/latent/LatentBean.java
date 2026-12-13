@@ -31,7 +31,6 @@ public class LatentBean extends VMessBean {
     public static final String DEFAULT_PATH = "/v1/embeddings";
     public static final String DEFAULT_UA = "OpenAI/JS 4.68.0";
 
-    @Override
     public String protocolName() {
         return "LATENT";
     }
@@ -83,7 +82,9 @@ public class LatentBean extends VMessBean {
         return KryoConverters.deserialize(new LatentBean(), KryoConverters.serialize(this));
     }
 
-    public static final Creator<LatentBean> CREATOR = new Creator<LatentBean>() {
+    // NekoBox uses its own uppercase CREATOR interface (newInstance/newArray),
+    // NOT Android's Parcelable.Creator (which needs createFromParcel).
+    public static final CREATOR<LatentBean> CREATOR = new CREATOR<LatentBean>() {
         @NonNull
         @Override
         public LatentBean newInstance() {

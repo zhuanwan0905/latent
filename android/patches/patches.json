@@ -85,6 +85,10 @@
       "file": "app/src/main/java/io/nekohasekai/sagernet/ui/ConfigurationFragment.kt",
       "edits": [
         {
+          "old": "import io.nekohasekai.sagernet.ui.profile.ChainSettingsActivity",
+          "new": "import io.nekohasekai.sagernet.ui.profile.ChainSettingsActivity\nimport io.nekohasekai.sagernet.ui.profile.LatentSettingsActivity"
+        },
+        {
           "old": "            R.id.action_new_config -> {",
           "new": "            R.id.action_new_latent -> {\n                startActivity(Intent(requireActivity(), LatentSettingsActivity::class.java))\n            }\n            R.id.action_new_config -> {"
         }
