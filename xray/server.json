@@ -1,0 +1,58 @@
+{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "tag": "ai-api-in",
+      "port": 443,
+      "protocol": "vless",
+      "listen": "0.0.0.0",
+      "settings": {
+        "clients": [{ "id": "UUID", "encryption": "none", "flow": "" }],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "certificates": [{
+            "certificateFile": "/etc/latent/tls/fullchain.pem",
+            "keyFile": "/etc/latent/tls/privkey.pem"
+          }],
+          "alpn": ["h2", "http/1.1"]
+        },
+        "xhttpSettings": {
+          "path": "/v1/embeddings",
+          "mode": "stream"
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "socks-to-gateway",
+      "protocol": "socks",
+      "settings": {
+        "servers": [{
+          "address": "127.0.0.1",
+          "port": 1081,
+          "users": []
+        }]
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {}
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": ["ai-api-in"],
+        "outboundTag": "socks-to-gateway"
+      }
+    ]
+  }
+}

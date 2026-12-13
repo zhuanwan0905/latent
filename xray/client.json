@@ -1,0 +1,61 @@
+{
+  "log": { "loglevel": "warning" },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "port": 1080,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": { "auth": "noauth", "udp": false, "ip": "127.0.0.1" }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "ai-embeddings-out",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [{
+          "address": "RELAY_HOST",
+          "port": 443,
+          "users": [{ "id": "UUID", "encryption": "none", "flow": "" }]
+        }]
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "RELAY_DOMAIN",
+          "fingerprint": "chrome",
+          "allowInsecure": false,
+          "alpn": ["h2", "http/1.1"]
+        },
+        "xhttpSettings": {
+          "path": "/v1/embeddings",
+          "mode": "stream",
+          "headers": {
+            "Host": "RELAY_DOMAIN",
+            "Content-Type": "application/json",
+            "Authorization": "Bearer sk-PROJECTKEY",
+            "User-Agent": "OpenAI/JS 4.68.0",
+            "OpenAI-Organization": "org-PROJECTORG"
+          }
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {}
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": ["socks-in"],
+        "outboundTag": "ai-embeddings-out"
+      }
+    ]
+  }
+}

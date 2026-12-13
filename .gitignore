@@ -1,0 +1,14 @@
+# Generated TLS material — never commit private keys
+*.pem
+*.key
+xray/tls/
+
+# Runtime / OS noise
+node_modules/
+.DS_Store
+*.log
+*.pid
+
+# Local scratch
+tmp/
+*.tmp
