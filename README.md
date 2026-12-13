@@ -74,7 +74,9 @@ reaches the tunnel. See `xray/README.md`.
 
 ```
 latent/
-├── README.md
+├── README.md               # English
+├── README.zh-CN.md         # 中文说明
+├── LICENSE
 ├── src/
 │   ├── constants.js        # models, HTTP appearance fields, timing & encoding knobs
 │   ├── whisper.js          # control-plane codec + SSE stream simulator
@@ -91,6 +93,13 @@ latent/
 │   ├── server.json        # Xray server (xhttp in, socks5 out to gateway)
 │   ├── gen-cert.sh        # TLS cert generator
 │   └── README.md          # deployment guide
+├── singbox/
+│   ├── client.json        # sing-box client (VMess + http POST)
+│   ├── server.json        # sing-box server
+│   └── README.md          # deployment guide (vs Xray)
+├── windows/
+│   ├── install.ps1        # one-click Windows client (PowerShell + Xray)
+│   └── README.md          # Windows guide
 └── test/
     ├── covertest.js       # v2 distribution-fidelity + round-trip test
     ├── e2e.js             # end-to-end chain (v1 carrier)
