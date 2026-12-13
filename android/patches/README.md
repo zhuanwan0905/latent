@@ -27,14 +27,17 @@ LATENT Bean **继承 VMessBean**，复用 NekoBox 已有的 sing-box outbound �
 | `res/xml/latent_preferences.xml` | `app/src/main/res/xml/latent_preferences.xml` |
 | `res/values/strings_latent.xml` | `app/src/main/res/values/strings_latent.xml` |
 
-**修改文件**（按 `patches/*.md` 里逐段 apply，共 6 个）：
+**修改文件**（按 `patches/patches.json` 逐段 apply，共 7 个）：
 
 1. `ProxyEntity.kt`
 2. `TypeMap.kt`
 3. `KryoConverters.java`
 4. `ConfigBuilder.kt`
-5. `ConfigurationFragment.kt`（onOptionsItemSelected）
+5. `ConfigurationFragment.kt`（import + onOptionsItemSelected）
 6. `res/menu/add_profile_menu.xml`
+7. `AndroidManifest.xml`（注册 LatentSettingsActivity——漏了会点击 LATENT 黑屏崩溃）
+
+> 编译前务必 `find app/src -name '*.bak' -delete`，否则 res 目录的 .bak 会让资源合并失败。
 
 ## Apply 步骤
 

@@ -42,7 +42,9 @@ class LatentSettingsActivity : ProfileSettingsActivity<LatentBean>() {
         security = "tls"
         host = sni
         alpn = "h2,http/1.1"
-        allowInsecure = false
+        // Allow self-signed certs for lab fixtures. Set false once a real CA
+        // certificate + matching SNI is configured on the server.
+        allowInsecure = true
     }
 
     override fun PreferenceFragmentCompat.createPreferences(

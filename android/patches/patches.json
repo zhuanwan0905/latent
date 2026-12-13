@@ -102,6 +102,15 @@
           "new": "                    <item\n                        android:id=\"@+id/action_new_latent\"\n                        android:title=\"@string/action_latent\" />\n                    <item\n                        android:id=\"@+id/action_new_config\""
         }
       ]
+    },
+    {
+      "file": "app/src/main/AndroidManifest.xml",
+      "edits": [
+        {
+          "old": "        <activity\n            android:name=\"io.nekohasekai.sagernet.ui.profile.SocksSettingsActivity\"\n            android:configChanges=\"uiMode\" />",
+          "new": "        <activity\n            android:name=\"io.nekohasekai.sagernet.ui.profile.SocksSettingsActivity\"\n            android:configChanges=\"uiMode\" />\n        <activity\n            android:name=\"io.nekohasekai.sagernet.ui.profile.LatentSettingsActivity\"\n            android:configChanges=\"uiMode\" />"
+        }
+      ]
     }
   ]
 }

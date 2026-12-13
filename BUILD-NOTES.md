@@ -37,5 +37,7 @@ ALL PASSED
 - `LatentBean.java` 的 `protocolName()` 父类无此方法，去掉 `@Override`
 - `LatentBean.java` 的 `CREATOR` 应为 NekoBox 自定义大写接口（newInstance/newArray），不是 Android Parcelable.Creator（需 createFromParcel）
 - apply.js 生成的 `.bak` 备份在 res/ 目录会导致资源合并失败，编译前需 `find app/src -name '*.bak' -delete`
+- **`AndroidManifest.xml` 必须注册 `LatentSettingsActivity`**——第一版 APK 漏了，点击 LATENT 菜单直接 ActivityNotFound 崩溃（用户报告"黑屏"）。已在 patches.json 加第 7 处修改并重编修复版 APK。
+- `LatentSettingsActivity.serialize()` 的 `allowInsecure` 改为 `true`，使自签证书的服务端能连上（有真实 CA 证书时应改回 false）
 
 四个 ABI 均编译成功（armeabi-v7a / arm64-v8a / x86 / x86_64），本地只取了 arm64-v8a。需要其他 ABI 可从远端 `/opt/build/NekoBoxForAndroid/app/build/outputs/apk/oss/debug/` 取。
