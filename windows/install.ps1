@@ -1,19 +1,12 @@
 <#
 .SYNOPSIS
-  LATENT Windows 客户端一键安装 / 管理脚本
+  LATENT Windows client installer (ASCII-only for PowerShell 5.1 compat).
 .DESCRIPTION
-  自动下载官方 Xray-core, 套用伪装成 POST /v1/embeddings 的客户端配置,
-  注册为 Windows 计划任务(开机自启)。支持 start/stop/status/uninstall。
-.PARAMETER Action
-  install(默认) | start | stop | status | uninstall
-.PARAMETER RelayHost
-  中继服务器 IP (占位 RELAY_HOST)
-.PARAMETER RelayDomain
-  证书/SNI 域名 (占位 RELAY_DOMAIN), 须与服务端证书一致
-.PARAMETER Uuid
-  VLESS 用户 UUID (占位 UUID)
-.PARAMETER ApiKey
-  伪装的 OpenAI API key (默认 sk-PROJECTKEY)
+  Downloads official Xray-core, writes a client config disguised as
+  POST /v1/embeddings, and registers a scheduled task (start at logon).
+  Usage:
+    .\install.ps1 -Action install -RelayHost IP -RelayDomain DOMAIN -Uuid UUID [-ApiKey KEY]
+    .\install.ps1 -Action start|stop|status|uninstall
 #>
 param(
   [string]$Action = "install",
@@ -29,15 +22,17 @@ $InstallDir = Join-Path $env:LOCALAPPDATA "LATENT"
 $XrayExe    = Join-Path $InstallDir "xray.exe"
 $ConfigPath = Join-Path $InstallDir "client.json"
 $TaskName   = "LATENT-Client"
-$XrayVersion = "v1.8.6"   # 固定版本, 可按需更新
+$XrayVersion = "v1.8.6"
 $XrayZip    = "Xray-windows-64.zip"
 $XrayUrl    = "https://github.com/XTLS/Xray-core/releases/download/$XrayVersion/$XrayZip"
 
-function Ensure-Dir { if (-not (Test-Path $InstallDir)) { New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null } }
+function Ensure-Dir {
+  if (-not (Test-Path $InstallDir)) { New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null }
+}
 
 function Get-Xray {
-  if (Test-Path $XrayExe) { Write-Host "[*] Xray 已存在: $XrayExe"; return }
-  Write-Host "[*] 下载 Xray-core $XrayVersion ..."
+  if (Test-Path $XrayExe) { Write-Host "[*] Xray already present: $XrayExe"; return }
+  Write-Host "[*] Downloading Xray-core $XrayVersion ..."
   Ensure-Dir
   $tmp = Join-Path $env:TEMP $XrayZip
   try {
@@ -45,15 +40,14 @@ function Get-Xray {
     Expand-Archive -Path $tmp -DestinationPath $InstallDir -Force
     Remove-Item $tmp -Force -ErrorAction SilentlyContinue
   } catch {
-    Write-Error "下载/解压 Xray 失败: $_"; exit 1
+    Write-Error "Download/extract failed: $_"; exit 1
   }
-  if (-not (Test-Path $XrayExe)) { Write-Error "xray.exe 未找到, 请检查压缩包结构"; exit 1 }
-  Write-Host "[+] Xray 就绪: $XrayExe"
+  if (-not (Test-Path $XrayExe)) { Write-Error "xray.exe not found; check archive layout"; exit 1 }
+  Write-Host "[+] Xray ready: $XrayExe"
 }
 
 function Write-Config {
   Ensure-Dir
-  # 外观与 xray/client.json 完全一致: xhttp + POST /v1/embeddings + uTLS chrome
   $cfg = @"
 {
   "log": { "loglevel": "warning" },
@@ -108,19 +102,19 @@ function Write-Config {
 }
 "@
   [System.IO.File]::WriteAllText($ConfigPath, $cfg, (New-Object System.Text.UTF8Encoding($false)))
-  Write-Host "[+] 配置写入: $ConfigPath"
+  Write-Host "[+] Config written: $ConfigPath"
 }
 
 function Register-Task {
-  Write-Host "[*] 注册计划任务 $TaskName (开机自启) ..."
+  Write-Host "[*] Registering scheduled task $TaskName ..."
   $action = New-ScheduledTaskAction -Execute $XrayExe -Argument "run -c `"$ConfigPath`""
   $trigger = New-ScheduledTaskTrigger -AtLogOn
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
   if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
   }
-  Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Description "LATENT client (Xray socks5 -> disguised AI API)" | Out-Null
-  Write-Host "[+] 计划任务注册完成"
+  Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Description "LATENT client (Xray socks5 to disguised AI API)" | Out-Null
+  Write-Host "[+] Task registered"
 }
 
 switch ($Action.ToLower()) {
@@ -130,29 +124,29 @@ switch ($Action.ToLower()) {
     Register-Task
     Start-ScheduledTask -TaskName $TaskName
     Write-Host ""
-    Write-Host "=== 安装完成 ==="
-    Write-Host "socks5 入口 : 127.0.0.1:1080"
-    Write-Host "中继        : ${RelayHost}:443 (SNI=$RelayDomain)"
-    Write-Host "配置文件    : $ConfigPath"
-    Write-Host "管理命令    : .\install.ps1 -Action status|stop|start|uninstall"
+    Write-Host "=== Install complete ==="
+    Write-Host "socks5      : 127.0.0.1:1080"
+    Write-Host "relay       : ${RelayHost}:443 (SNI=$RelayDomain)"
+    Write-Host "config      : $ConfigPath"
+    Write-Host "manage      : .\install.ps1 -Action status|stop|start|uninstall"
     Write-Host ""
-    Write-Host "[!] 若 RELAY_HOST/RELAY_DOMAIN/UUID 仍是占位符, 请用真实值重新安装:"
-    Write-Host "    .\install.ps1 -RelayHost 1.2.3.4 -RelayDomain api.example.com -Uuid <your-uuid>"
+    Write-Host "[!] If RelayHost/RelayDomain/Uuid are still placeholders, reinstall with real values:"
+    Write-Host "    .\install.ps1 -RelayHost 1.2.3.4 -RelayDomain api.example.com -Uuid YOUR-UUID-HERE"
   }
-  "start"   { Start-ScheduledTask -TaskName $TaskName; Write-Host "[+] 已启动" }
-  "stop"    { Stop-ScheduledTask -TaskName $TaskName; Write-Host "[+] 已停止" }
-  "status"  {
+  "start"     { Start-ScheduledTask -TaskName $TaskName; Write-Host "[+] started" }
+  "stop"      { Stop-ScheduledTask -TaskName $TaskName; Write-Host "[+] stopped" }
+  "status"    {
     $t = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
-    if (-not $t) { Write-Host "[-] 未安装"; exit 1 }
-    Write-Host "[*] 状态: $($t.State)"
-    Write-Host "[*] 配置: $ConfigPath"
+    if (-not $t) { Write-Host "[-] not installed"; exit 1 }
+    Write-Host "[*] state : $($t.State)"
+    Write-Host "[*] config: $ConfigPath"
     $conn = Get-NetTCPConnection -LocalPort 1080 -State Listen -ErrorAction SilentlyContinue
-    if ($conn) { Write-Host "[+] socks5 1080 正在监听" } else { Write-Host "[-] socks5 1080 未监听" }
+    if ($conn) { Write-Host "[+] socks5 1080 is listening" } else { Write-Host "[-] socks5 1080 not listening" }
   }
   "uninstall" {
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
-    Write-Host "[+] 已卸载计划任务 (文件保留在 $InstallDir)"
+    Write-Host "[+] task removed (files kept in $InstallDir)"
   }
-  default   { Write-Error "未知 Action: $Action (可选 install/start/stop/status/uninstall)"; exit 1 }
+  default { Write-Error "Unknown action: $Action (use install/start/stop/status/uninstall)"; exit 1 }
 }
