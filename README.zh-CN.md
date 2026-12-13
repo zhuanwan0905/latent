@@ -31,6 +31,8 @@
 
 > **Android 客户端用独立版 [`client/`](client/)**：不再依赖 NekoBox 补丁（那套改 8+ 处源码容易崩），从零写的独立 App——VpnService + sing-box Go 核心 + 一个配置框。APK 在 [client-v1 release](https://github.com/zhuanwan0905/latent/releases/tag/client-v1)。
 
+> **自研内核 [`go-kernel/`](go-kernel/)**：纯 Go 单二进制，彻底不依赖 Xray/sing-box/NekoBox。客户端（SOCKS5）+ 服务端（AI API 外观），AES-GCM + 可靠帧。四平台二进制在 [kernel-v1 release](https://github.com/zhuanwan0905/latent/releases/tag/kernel-v1)，已在 v6 鸡上端到端实测（example.com / google.com 均 200）。
+
 ---
 
 ## 二、两个平面
