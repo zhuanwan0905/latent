@@ -1,0 +1,42 @@
+# LATENT production reverse proxy.
+# Real CA-issued TLS terminates here; the gateway behind it only sees HTTP.
+# Replace RELAY_DOMAIN and the upstream port before deploying.
+
+RELAY_DOMAIN {
+    # Automatic HTTPS via Let's Encrypt / ZeroSSL (real, trusted certificate).
+    tls {
+        protocols tls1.3
+    }
+
+    # OpenAI-like security headers, WITHOUT fake cf-ray / cloudflare markers.
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+
+    # Never buffer the SSE stream — real LLM APIs stream token-by-token.
+    @sse path /v1/chat/completions
+    reverse_proxy @sse 127.0.0.1:8080 {
+        flush_interval -1
+        header_up X-Real-IP {remote_host}
+        header_up Connection ""
+    }
+
+    # Embeddings POSTs: normal buffering is fine, but allow large bodies.
+    @emb path /v1/embeddings
+    reverse_proxy @emb 127.0.0.1:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+
+    # Everything else: plausible 404, no backend hit.
+    respond 404 {
+        body `{"error":{"message":"Invalid URL","type":"invalid_request_error","code":null,"param":null}}`
+        close
+    }
+
+    log {
+        output file /var/log/caddy/latent.log
+        format json
+    }
+}

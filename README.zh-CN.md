@@ -27,6 +27,8 @@
 | 数据面 | Latent（`/v1/embeddings`） | 大流量 bulk 通道，伪装成 RAG 知识库导入 |
 | 边缘层 | edge-server + decoy | 对外唯一入口，挡住一切主动探测 |
 
+> **要产品化的实现请直接看 [`prod/`](prod/)**：全双工双流、RLP 可靠传输（ACK/重传/重组）、AES-256-GCM 加密、语法通顺的隐写文本、Caddy 自动 TLS + 一键部署。本仓库根目录的 `src/`、`relay/` 是概念验证，受半双工轮询限制。
+
 ---
 
 ## 二、两个平面
@@ -125,6 +127,11 @@ latent/
 │   ├── ui/profile/         # 配置界面
 │   ├── res/                # 配置界面资源
 │   └── patches/            # 6 处源码补丁 + apply.js
+├── prod/                   # 产品化版本（全双工 / 可靠 / 加密）
+│   ├── README.md           # 产品化说明与部署指南
+│   ├── src/                # RLP / Session / Server / Client / SOCKS5
+│   ├── test/               # 4 套产品化端到端测试
+│   └── deploy/             # Caddy 反代 + 一键安装脚本
 ├── test/
 │   ├── covertest.js        # 载体验证：往返 / 每向量封面独立性 / CRC / base64
 │   ├── decoytest.js        # 主动探测对抗测试（13 种探测）
