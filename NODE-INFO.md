@@ -35,11 +35,20 @@
 
 ## 关于分享链接
 
-APK 的 `parseLatent()` 实现了 `latent://` 解析，但**没有接入 NekoBox 的通用导入分发器**（`parseUniversal` 只认 `sn://`）。因此：
+v1.3+ 的 APK 已把 LATENT 接入 NekoBox 的导入/导出分发链：
 
-- 扫 `latent://` 链接导入 → 不支持
-- `sn://latent?<base64(zlib(kryo(bean)))>` → 理论支持（TypeMap 已注册 `latent`），但生成需要 NekoBox 的 Kryo 序列化器，可在 App 内"导出分享链接"获得
-- **当前最可靠：手动填写上表参数**
+- **导入**：剪贴板导入 / 扫码识别 `latent://` 链接（`Formats.kt` 里加了专属分支，不再掉进兜底 JSON 解析——之前报 `Expected BEGIN_OBJECT but was STRING` 就是这个原因）
+- **导出**：LATENT 配置的"分享链接"现在生成 `latent://UUID@host:port?...`（`ProxyEntity.toStdLink` 里 `is LatentBean -> toUri()`，注意排在 `is VMessBean` 之前因为继承关系）
+
+**本节点一键导入链接**（复制后 NekoBox → 从剪贴板导入）：
+
+```
+latent://a4d90e3b-7ffe-44f7-915f-f2da6034c1b4@[2a06:de00:401:9428::1]:9178?path=/v1/embeddings&sni=latent.local&fp=chrome#latent-v6
+```
+
+链接字段对照（与手动填写等价）：UUID@host:port + `path`（API path）+ `sni` + `fp`（uTLS）+ `#名称`。API key / org 未写入链接（外观字段，服务端不校验）。
+
+**IPv6 注意**：链接里 v6 地址带方括号 `[...]`（标准 URL 语法）。`parseLatent` 用 OkHttp 解析后得到裸地址，与手动填裸地址等价；导出时 OkHttp 会自动补回方括号。
 
 ## 自签证书信任问题（关键）
 

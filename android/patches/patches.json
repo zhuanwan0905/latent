@@ -6,7 +6,7 @@
       "edits": [
         {
           "old": "import io.nekohasekai.sagernet.fmt.internal.ChainBean",
-          "new": "import io.nekohasekai.sagernet.fmt.internal.ChainBean\nimport io.nekohasekai.sagernet.fmt.latent.LatentBean"
+          "new": "import io.nekohasekai.sagernet.fmt.internal.ChainBean\nimport io.nekohasekai.sagernet.fmt.latent.LatentBean\nimport io.nekohasekai.sagernet.fmt.latent.toUri"
         },
         {
           "old": "import io.nekohasekai.sagernet.ui.profile.*",
@@ -19,6 +19,10 @@
         {
           "old": "        const val TYPE_CONFIG = 998",
           "new": "        const val TYPE_LATENT = 23\n\n        const val TYPE_CONFIG = 998"
+        },
+        {
+          "old": "        when (this) {\n            is SOCKSBean -> toUri()",
+          "new": "        when (this) {\n            is LatentBean -> toUri()\n            is SOCKSBean -> toUri()"
         },
         {
           "old": "            TYPE_CONFIG -> configBean = KryoConverters.configDeserialize(byteArray)\n        }",
@@ -43,6 +47,19 @@
         {
           "old": "                TYPE_CONFIG -> ConfigSettingActivity::class.java\n                else -> throw IllegalArgumentException()",
           "new": "                TYPE_CONFIG -> ConfigSettingActivity::class.java\n                TYPE_LATENT -> LatentSettingsActivity::class.java\n                else -> throw IllegalArgumentException()"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/ktx/Formats.kt",
+      "edits": [
+        {
+          "old": "import io.nekohasekai.sagernet.fmt.parseUniversal",
+          "new": "import io.nekohasekai.sagernet.fmt.latent.parseLatent\nimport io.nekohasekai.sagernet.fmt.parseUniversal"
+        },
+        {
+          "old": "        } else if (startsWith(\"vmess://\")) {",
+          "new": "        } else if (startsWith(\"latent://\")) {\n            Logs.d(\"Try parse latent link: $this\")\n            runCatching {\n                entities.add(parseLatent(this))\n            }.onFailure {\n                Logs.w(it)\n            }\n        } else if (startsWith(\"vmess://\")) {"
         }
       ]
     },
