@@ -29,6 +29,8 @@
 
 > **要产品化的实现请直接看 [`prod/`](prod/)**：全双工双流、RLP 可靠传输（ACK/重传/重组）、AES-256-GCM 加密、语法通顺的隐写文本、Caddy 自动 TLS + 一键部署。本仓库根目录的 `src/`、`relay/` 是概念验证，受半双工轮询限制。
 
+> **Android 客户端用独立版 [`client/`](client/)**：不再依赖 NekoBox 补丁（那套改 8+ 处源码容易崩），从零写的独立 App——VpnService + sing-box Go 核心 + 一个配置框。APK 在 [client-v1 release](https://github.com/zhuanwan0905/latent/releases/tag/client-v1)。
+
 ---
 
 ## 二、两个平面
