@@ -51,6 +51,27 @@
       ]
     },
     {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt",
+      "edits": [
+        {
+          "old": "import androidx.room.RoomDatabase",
+          "new": "import androidx.room.RoomDatabase\nimport androidx.room.migration.Migration\nimport androidx.sqlite.db.SupportSQLiteDatabase"
+        },
+        {
+          "old": "    version = 6,",
+          "new": "    version = 7,"
+        },
+        {
+          "old": "    companion object {\n        @OptIn(DelicateCoroutinesApi::class)",
+          "new": "    companion object {\n        private fun hasColumn(db: SupportSQLiteDatabase, table: String, column: String): Boolean {\n            db.query(\"PRAGMA table_info(`$table`)\").use { cursor ->\n                val idx = cursor.getColumnIndex(\"name\")\n                while (cursor.moveToNext()) {\n                    if (idx >= 0 && cursor.getString(idx) == column) return true\n                }\n            }\n            return false\n        }\n\n        private val MIGRATION_6_7 = object : Migration(6, 7) {\n            override fun migrate(db: SupportSQLiteDatabase) {\n                if (!hasColumn(db, \"proxy_entities\", \"latentBean\")) {\n                    db.execSQL(\"ALTER TABLE `proxy_entities` ADD COLUMN `latentBean` BLOB\")\n                }\n            }\n        }\n\n        @OptIn(DelicateCoroutinesApi::class)"
+        },
+        {
+          "old": "                .setJournalMode(JournalMode.TRUNCATE)",
+          "new": "                .addMigrations(MIGRATION_6_7)\n                .setJournalMode(JournalMode.TRUNCATE)"
+        }
+      ]
+    },
+    {
       "file": "app/src/main/java/io/nekohasekai/sagernet/ktx/Formats.kt",
       "edits": [
         {

@@ -27,7 +27,7 @@ LATENT Bean **继承 VMessBean**，复用 NekoBox 已有的 sing-box outbound �
 | `res/xml/latent_preferences.xml` | `app/src/main/res/xml/latent_preferences.xml` |
 | `res/values/strings_latent.xml` | `app/src/main/res/values/strings_latent.xml` |
 
-**修改文件**（按 `patches/patches.json` 逐段 apply，共 7 个）：
+**修改文件**（按 `patches/patches.json` 逐段 apply，共 8 个，`patches/SagerDatabase.kt` 是参考的完整版）：
 
 1. `ProxyEntity.kt`
 2. `TypeMap.kt`
@@ -36,6 +36,7 @@ LATENT Bean **继承 VMessBean**，复用 NekoBox 已有的 sing-box outbound �
 5. `ConfigurationFragment.kt`（import + onOptionsItemSelected）
 6. `res/menu/add_profile_menu.xml`
 7. `AndroidManifest.xml`（注册 LatentSettingsActivity——漏了会点击 LATENT 黑屏崩溃）
+8. `SagerDatabase.kt`（Room 数据库 version 6→7 + MIGRATION_6_7 加列——漏了会启动即崩 / 连节点崩溃；参考完整版 `patches/SagerDatabase.kt`）
 
 > 编译前务必 `find app/src -name '*.bak' -delete`，否则 res 目录的 .bak 会让资源合并失败。
 

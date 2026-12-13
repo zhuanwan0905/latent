@@ -39,5 +39,8 @@ ALL PASSED
 - apply.js 生成的 `.bak` 备份在 res/ 目录会导致资源合并失败，编译前需 `find app/src -name '*.bak' -delete`
 - **`AndroidManifest.xml` 必须注册 `LatentSettingsActivity`**——第一版 APK 漏了，点击 LATENT 菜单直接 ActivityNotFound 崩溃（用户报告"黑屏"）。已在 patches.json 加第 7 处修改并重编修复版 APK。
 - `LatentSettingsActivity.serialize()` 的 `allowInsecure` 改为 `true`，使自签证书的服务端能连上（有真实 CA 证书时应改回 false）
+- **Room 数据库迁移（启动即崩 / 连节点崩溃的根因）**：新增 `latentBean` 列改变了 schema 的 `identityHash`，但 version 还是 6——旧版用户升级后 Room 校验 identityHash 不匹配导致启动崩溃。参考 `whypuss/nekobox` 的成熟做法：`version = 7` + 显式 `MIGRATION_6_7`（`ALTER TABLE proxy_entities ADD COLUMN latentBean BLOB`，带 `hasColumn` 幂等检查），通过 `.addMigrations(MIGRATION_6_7)` 注册，旧节点无损保留。已用 python3 sqlite3 实测迁移：列加上、旧数据不丢。
+- **`latent://` 分享链接**：`Formats.kt` 加导入分支（修复 `Expected BEGIN_OBJECT but was STRING` 报错——之前链接掉进兜底被当 JSON 解析），`ProxyEntity.toStdLink` 加 `is LatentBean -> toUri()`（排在 `is VMessBean` 之前，因继承关系）。注意 Kotlin 扩展 `toUri` 需 import `io.nekohasekai.sagernet.fmt.latent.toUri`。
+- **本地无法跑 Android 模拟器**（VPS 无 KVM），所以采用：dex/Manifest 静态验证 + schema 生成检查 + sqlite migration 实测。若仍崩溃需用户提供 logcat。
 
 四个 ABI 均编译成功（armeabi-v7a / arm64-v8a / x86 / x86_64），本地只取了 arm64-v8a。需要其他 ABI 可从远端 `/opt/build/NekoBoxForAndroid/app/build/outputs/apk/oss/debug/` 取。
