@@ -118,6 +118,12 @@ latent/
 ├── windows/
 │   ├── install.ps1         # 一键 Windows 客户端（PowerShell + Xray）
 │   └── README.md           # Windows 部署指南
+├── android/
+│   ├── README.md           # NekoBox 协议插件说明
+│   ├── fmt/latent/         # LatentBean + 分享链接/outbound 构建
+│   ├── ui/profile/         # 配置界面
+│   ├── res/                # 配置界面资源
+│   └── patches/            # 6 处源码补丁 + apply.js
 └── test/
     ├── covertest.js        # v2 分布保真度测试（KS / L2 / 每维扰动）
     ├── decoytest.js        # 主动探测对抗测试（13 种探测）
@@ -151,6 +157,8 @@ node test/decoytest.js  # 主动探测对抗（13 种探测）
 两套配置后面的网关、编码层、诱饵层完全共用，可随时互换。详见 [`xray/README.md`](xray/README.md) 和 [`singbox/README.md`](singbox/README.md)（英文）。
 
 **Windows 客户端**：[`windows/install.ps1`](windows/install.ps1) 一键安装（自动下载 Xray + 套配置 + 注册自启），详见 [`windows/README.md`](windows/README.md)。
+
+**Android 客户端**：[`android/`](android/) 是一套 NekoBox 协议插件补丁——新增 LATENT 协议（继承 VMessBean，内核零改动），apply 后在 NekoBox 的"添加配置"菜单出现，外观为 `POST /v1/embeddings`。详见 [`android/README.md`](android/README.md)。
 
 要点：
 

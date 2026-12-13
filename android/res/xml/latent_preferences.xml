@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <EditTextPreference
+        app:icon="@drawable/ic_social_emoji_symbols"
+        app:key="profileName"
+        app:title="@string/profile_name"
+        app:useSimpleSummaryProvider="true" />
+
+    <PreferenceCategory app:title="@string/proxy_cat">
+        <EditTextPreference
+            app:icon="@drawable/ic_hardware_router"
+            app:key="serverAddress"
+            app:title="@string/server_address"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_maps_directions_boat"
+            app:key="serverPort"
+            app:title="@string/server_port"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_baseline_person_24"
+            app:key="serverUsername"
+            app:title="@string/latent_uuid"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:dialogLayout="@layout/layout_password_dialog"
+            app:icon="@drawable/ic_settings_password"
+            app:key="serverPassword"
+            app:title="@string/latent_sni" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="LATENT / AI API appearance">
+        <EditTextPreference
+            app:defaultValue="/v1/embeddings"
+            app:icon="@drawable/ic_baseline_nfc_24"
+            app:key="apiPath"
+            app:title="@string/latent_api_path"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_settings_password"
+            app:key="apiKey"
+            app:title="@string/latent_api_key" />
+        <EditTextPreference
+            app:icon="@drawable/ic_baseline_person_24"
+            app:key="organization"
+            app:title="@string/latent_org"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="chrome"
+            app:icon="@drawable/ic_baseline_nfc_24"
+            app:key="fp"
+            app:title="@string/latent_fp"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

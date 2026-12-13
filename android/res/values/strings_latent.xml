@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_latent" translatable="false">LATENT</string>
+    <string name="latent_uuid">UUID</string>
+    <string name="latent_sni">SNI (server name)</string>
+    <string name="latent_api_path">API path</string>
+    <string name="latent_api_key">API key (Appearance)</string>
+    <string name="latent_org">Organization (Appearance)</string>
+    <string name="latent_fp">uTLS fingerprint</string>
+</resources>

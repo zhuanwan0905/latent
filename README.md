@@ -100,6 +100,12 @@ latent/
 ├── windows/
 │   ├── install.ps1        # one-click Windows client (PowerShell + Xray)
 │   └── README.md          # Windows guide
+├── android/
+│   ├── README.md          # NekoBox protocol plugin guide
+│   ├── fmt/latent/        # LatentBean + link/outbound builder
+│   ├── ui/profile/        # settings UI
+│   ├── res/               # UI resources
+│   └── patches/           # 6 source patches + apply.js
 └── test/
     ├── covertest.js       # v2 distribution-fidelity + round-trip test
     ├── e2e.js             # end-to-end chain (v1 carrier)

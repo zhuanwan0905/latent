@@ -1,0 +1,103 @@
+{
+  "_readme": "Each entry: file = path relative to NekoBoxForAndroid root; edits = [{old, new}] literal string replacements. Applied in order by apply.js",
+  "patches": [
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/database/ProxyEntity.kt",
+      "edits": [
+        {
+          "old": "import io.nekohasekai.sagernet.fmt.internal.ChainBean",
+          "new": "import io.nekohasekai.sagernet.fmt.internal.ChainBean\nimport io.nekohasekai.sagernet.fmt.latent.LatentBean"
+        },
+        {
+          "old": "import io.nekohasekai.sagernet.ui.profile.*",
+          "new": "import io.nekohasekai.sagernet.ui.profile.*\nimport io.nekohasekai.sagernet.ui.profile.LatentSettingsActivity"
+        },
+        {
+          "old": "    var configBean: ConfigBean? = null,\n) : Serializable() {",
+          "new": "    var configBean: ConfigBean? = null,\n    var latentBean: LatentBean? = null,\n) : Serializable() {"
+        },
+        {
+          "old": "        const val TYPE_CONFIG = 998",
+          "new": "        const val TYPE_LATENT = 23\n\n        const val TYPE_CONFIG = 998"
+        },
+        {
+          "old": "            TYPE_CONFIG -> configBean = KryoConverters.configDeserialize(byteArray)\n        }",
+          "new": "            TYPE_CONFIG -> configBean = KryoConverters.configDeserialize(byteArray)\n            TYPE_LATENT -> latentBean = KryoConverters.latentDeserialize(byteArray)\n        }"
+        },
+        {
+          "old": "        TYPE_CONFIG -> configBean!!.displayType()\n        else -> \"Undefined type $type\"",
+          "new": "        TYPE_CONFIG -> configBean!!.displayType()\n        TYPE_LATENT -> \"LATENT\"\n        else -> \"Undefined type $type\""
+        },
+        {
+          "old": "            TYPE_CONFIG -> configBean\n            else -> error(\"Undefined type $type\")",
+          "new": "            TYPE_CONFIG -> configBean\n            TYPE_LATENT -> latentBean\n            else -> error(\"Undefined type $type\")"
+        },
+        {
+          "old": "        configBean = null\n        nekoBean = null\n\n        when (bean) {",
+          "new": "        configBean = null\n        nekoBean = null\n        latentBean = null\n\n        when (bean) {"
+        },
+        {
+          "old": "            is ConfigBean -> {\n                type = TYPE_CONFIG\n                configBean = bean\n            }\n\n            else -> error(\"Undefined type $type\")",
+          "new": "            is ConfigBean -> {\n                type = TYPE_CONFIG\n                configBean = bean\n            }\n\n            is LatentBean -> {\n                type = TYPE_LATENT\n                latentBean = bean\n            }\n\n            else -> error(\"Undefined type $type\")"
+        },
+        {
+          "old": "                TYPE_CONFIG -> ConfigSettingActivity::class.java\n                else -> throw IllegalArgumentException()",
+          "new": "                TYPE_CONFIG -> ConfigSettingActivity::class.java\n                TYPE_LATENT -> LatentSettingsActivity::class.java\n                else -> throw IllegalArgumentException()"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/fmt/TypeMap.kt",
+      "edits": [
+        {
+          "old": "        this[\"anytls\"] = ProxyEntity.TYPE_ANYTLS",
+          "new": "        this[\"anytls\"] = ProxyEntity.TYPE_ANYTLS\n        this[\"latent\"] = ProxyEntity.TYPE_LATENT"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/fmt/KryoConverters.java",
+      "edits": [
+        {
+          "old": "import io.nekohasekai.sagernet.fmt.internal.ChainBean;",
+          "new": "import io.nekohasekai.sagernet.fmt.internal.ChainBean;\nimport io.nekohasekai.sagernet.fmt.latent.LatentBean;"
+        },
+        {
+          "old": "    @TypeConverter\n    public static NekoBean nekoDeserialize(byte[] bytes) {",
+          "new": "    @TypeConverter\n    public static LatentBean latentDeserialize(byte[] bytes) {\n        if (JavaUtil.isEmpty(bytes)) return null;\n        return deserialize(new LatentBean(), bytes);\n    }\n\n    @TypeConverter\n    public static NekoBean nekoDeserialize(byte[] bytes) {"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/fmt/ConfigBuilder.kt",
+      "edits": [
+        {
+          "old": "import io.nekohasekai.sagernet.fmt.internal.ChainBean",
+          "new": "import io.nekohasekai.sagernet.fmt.internal.ChainBean\nimport io.nekohasekai.sagernet.fmt.latent.LatentBean\nimport io.nekohasekai.sagernet.fmt.latent.buildSingBoxOutboundLatentBean"
+        },
+        {
+          "old": "                        is ShadowTLSBean -> // before StandardV2RayBean\n                            buildSingBoxOutboundShadowTLSBean(bean)",
+          "new": "                        is LatentBean -> // before StandardV2RayBean (LatentBean extends VMessBean)\n                            buildSingBoxOutboundLatentBean(bean)\n\n                        is ShadowTLSBean -> // before StandardV2RayBean\n                            buildSingBoxOutboundShadowTLSBean(bean)"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/java/io/nekohasekai/sagernet/ui/ConfigurationFragment.kt",
+      "edits": [
+        {
+          "old": "            R.id.action_new_config -> {",
+          "new": "            R.id.action_new_latent -> {\n                startActivity(Intent(requireActivity(), LatentSettingsActivity::class.java))\n            }\n            R.id.action_new_config -> {"
+        }
+      ]
+    },
+    {
+      "file": "app/src/main/res/menu/add_profile_menu.xml",
+      "edits": [
+        {
+          "old": "                    <item\n                        android:id=\"@+id/action_new_config\"",
+          "new": "                    <item\n                        android:id=\"@+id/action_new_latent\"\n                        android:title=\"@string/action_latent\" />\n                    <item\n                        android:id=\"@+id/action_new_config\""
+        }
+      ]
+    }
+  ]
+}
