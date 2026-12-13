@@ -72,9 +72,8 @@ public class MainActivity extends Activity {
                 "  \"log\": {\"level\": \"info\"},\n" +
                 "  \"inbounds\": [\n" +
                 "    {\"type\": \"tun\", \"tag\": \"tun-in\", \"stack\": \"gvisor\",\n" +
-                "     \"inet4_address\": [\"10.0.0.2/30\"],\n" +
-                "     \"inet6_address\": [\"fdfe:dcba:9876::2/126\"],\n" +
-                "     \"mtu\": 9000, \"auto_detect_interface\": true}\n" +
+                "     \"address\": [\"10.0.0.2/30\", \"fdfe:dcba:9876::2/126\"],\n" +
+                "     \"mtu\": 9000}\n" +
                 "  ],\n" +
                 "  \"outbounds\": [\n" +
                 "    {\"type\": \"vmess\", \"tag\": \"proxy\",\n" +
@@ -84,11 +83,11 @@ public class MainActivity extends Activity {
                 "     \"tls\": {\"enabled\": true, \"server_name\": \"latent.local\", \"insecure\": true,\n" +
                 "              \"utls\": {\"enabled\": true, \"fingerprint\": \"chrome\"},\n" +
                 "              \"alpn\": [\"h2\", \"http/1.1\"]}},\n" +
-                "    {\"type\": \"direct\", \"tag\": \"direct\"},\n" +
-                "    {\"type\": \"dns\", \"tag\": \"dns-out\"}\n" +
+                "    {\"type\": \"direct\", \"tag\": \"direct\"}\n" +
                 "  ],\n" +
-                "  \"dns\": {\"servers\": [{\"tag\": \"dns-direct\", \"address\": \"1.1.1.1\", \"detour\": \"direct\"}],\n" +
-                "           \"rules\": [{\"outbound\": \"any\", \"server\": \"dns-direct\"}]},\n" +
+                "  \"dns\": {\"servers\": [\n" +
+                "    {\"tag\": \"dns-direct\", \"type\": \"udp\", \"server\": \"1.1.1.1\", \"detour\": \"direct\"}\n" +
+                "  ]},\n" +
                 "  \"route\": {\"rules\": [\n" +
                 "    {\"protocol\": \"dns\", \"action\": \"hijack-dns\"},\n" +
                 "    {\"ip_is_private\": true, \"outbound\": \"direct\"}\n" +

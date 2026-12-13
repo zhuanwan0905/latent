@@ -1,0 +1,42 @@
+{
+  "log": {"level": "info"},
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "stack": "gvisor",
+      "address": ["10.0.0.2/30", "fdfe:dcba:9876::2/126"],
+      "mtu": 9000
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vmess",
+      "tag": "proxy",
+      "server": "2a06:de00:401:9428::1",
+      "server_port": 9178,
+      "uuid": "a4d90e3b-7ffe-44f7-915f-f2da6034c1b4",
+      "security": "auto",
+      "transport": {"type": "http", "path": "/v1/embeddings"},
+      "tls": {
+        "enabled": true,
+        "server_name": "latent.local",
+        "insecure": true,
+        "utls": {"enabled": true, "fingerprint": "chrome"},
+        "alpn": ["h2", "http/1.1"]
+      }
+    },
+    {"type": "direct", "tag": "direct"}
+  ],
+  "dns": {
+    "servers": [
+      {"tag": "dns-direct", "type": "udp", "server": "1.1.1.1", "detour": "direct"}
+    ]
+  },
+  "route": {
+    "rules": [
+      {"protocol": "dns", "action": "hijack-dns"},
+      {"ip_is_private": true, "outbound": "direct"}
+    ]
+  }
+}
